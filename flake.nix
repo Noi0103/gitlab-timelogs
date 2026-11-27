@@ -7,7 +7,7 @@
   };
 
   outputs =
-    { self, nixpkgs, ... }@inputs:
+    { self, nixpkgs, crane, ... }@inputs:
     let
       systems = nixpkgs.lib.systems.flakeExposed;
       forAllSystems =
@@ -81,9 +81,10 @@
         pkgs:
         let
           system = pkgs.stdenv.hostPlatform.system;
+          craneLib = crane.mkLib pkgs;
         in
         {
-          default = pkgs.mkShell {
+          default = craneLib.devShell {
             inputsFrom = builtins.attrValues self.packages.${system};
           };
         }
